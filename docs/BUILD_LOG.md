@@ -3994,3 +3994,22 @@ Markus chose **B, with whiter whites and stronger colour accents**.
 **Verified:** smoke check (recipes exist and are unlocked by Rime goal 3). `npm test` all PASS.
 
 **Next up:** unchanged. See the handover entry Session 65l: Markus plays Dyson stage 2; then colony step 2 + sun size per world; then the geyser label in Find; then plan the fire planet with Markus.
+
+## Session 66 — 2026-11-30 (Claude Code, cloud session) · Build 204
+**Asked:** Markus asked whether a tool called "Viz 3D" could make the 3D view nicer (no product by that exact name was found; AI model generators don't fit: own art, phone speed, Moon/Rime tinting). He asked for a proposal as a mock-up first (a live Three.js page with Today/Proposed and five switchable improvements), loved it and asked to implement it. He also asked to check the game status first: `main` was at Build 203, nothing newer (only an old Session 2 side branch exists).
+
+**Finding before building:** the real 3D view already had much of the mock-up's "Proposed" column (rounded buildings with panel texture and bolts, smoke, animated parts, rich ground decoration, sandy shores, moving water). So only the missing parts were built: sky and light, wind, and the time of day. "Ground" and "Building detail" were left as they are.
+
+**Built (new file `js/atmos3d.js`, loaded after dyson.js, in `ASSETS`):**
+- **Sky:** shader sky (gradient + soft sun glow in the north-west, the same direction as the Dyson sun) instead of the vertex-colour dome; 20 painted cloud sprites drifting around the horizon (none on the Moon). Fog takes the horizon colour.
+- **Light per world** (`ATM_PAL`, [day, dusk, night]): Home sun 0.78 (was 0.62) with a cooler sky fill 0.5 (was 0.56), so buildings have a clearer bright and shaded side; no tone mapping (Markus disliked the pale graded look in Session 35). Rime: low, cold sun (long shadows). Moon: harsh white sun, weaker fill.
+- **Wind:** tree crowns and reeds sway (vertex shader via `onBeforeCompile`, `atmSway`).
+- **3D time of day** (☰ Menu → "3D time of day": Day (default) / Evening / Day & night; saved as `tod` in localStorage `frontierworks_view`): Evening is a fixed warm dusk; Day & night runs a 10-minute day (`ATM_CYCLE`), starting mid-afternoon. At dusk/night the sun drops (longer shadows), the sky turns warm then dark blue, stars come out, sky reflections fade, **power poles get lamps** (new bulb part on `pole1`/`pole2`, colour `atmLampC`) and glowing machine parts get soft halos (`atmHalo`, additive points). Night is kept readable (moonlight fill 0.56). Visual only: the simulation, 2D map and saves are unchanged.
+
+**Verified:** screenshots of Home (day, evening, night), Rime (day, evening) and Moon in the real game; new smoke check "3D sky, clouds and time of day" (evening lamps, night stars, back to day restores light and reflections). `npm test` 147 PASS, no FAIL.
+
+**Known issues:** decoration materials get sky reflections at full strength until the 3D look is toggled once (existing behaviour, more visible at night; the time of day now dims them). Cloud sprites may cover the Dyson sun near the horizon. The repo checkout in cloud sessions is shallow, so `git rev-list --count HEAD` is wrong there: use the last build number + 1.
+
+**Next up:** unchanged from Session 65l (Markus plays Dyson stage 2; then colony step 2 + sun size per world, which can now use `ATM_PAL`/the sky shader's sun glow; then the geyser label in Find; then plan the fire planet).
+
+**Open questions:** Does Markus want the Day & night cycle longer or shorter than 10 minutes? Should night also show in the 2D map? (Not built.)

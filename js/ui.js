@@ -350,6 +350,7 @@ function menuHtml(){
  <div class="row"><span>Performance meter</span><span class="chips"><button class="btn chip ${OPT.perf?'on':''}" data-act="optPerf" data-v="1">On</button><button class="btn chip ${OPT.perf?'':'on'}" data-act="optPerf" data-v="0">Off</button></span></div>
  <div class="row"><span>3D quality</span><span class="chips"><button class="btn chip ${V3.q==='high'?'on':''}" data-act="q3" data-v="high">High</button><button class="btn chip ${V3.q==='low'?'on':''}" data-act="q3" data-v="low">Low (faster)</button></span></div>
  <div class="row"><span>3D look</span><span class="chips"><button class="btn chip ${V3.look==='nice'?'on':''}" data-act="look3" data-v="nice">Enhanced</button><button class="btn chip ${V3.look==='classic'?'on':''}" data-act="look3" data-v="classic">Classic (faster)</button></span></div>
+ <div class="row"><span>3D time of day</span><span class="chips">${[['day','Day'],['eve','Evening'],['cycle','Day & night']].map(([v,n])=>`<button class="btn chip ${(V3.tod||'day')===v?'on':''}" data-act="tod3" data-v="${v}">${n}</button>`).join('')}</span></div>
  ${typeof audioMenu==='function'?audioMenu():''}
  ${PWA.standalone?'':'<h4>Install app</h4>'+installHtml()}
  <h4>Simulation speed</h4><div class="chips">${[1,2,4].map(v=>`<button class="btn chip ${S.spd===v?'on':''}" data-act="spd" data-v="${v}">${v}×</button>`).join('')}</div>

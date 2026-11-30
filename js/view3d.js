@@ -6,9 +6,9 @@
    World units: 1 tile = 1 unit; tile (x,y) → world (x, height, y). North (y=0) is −z.
    Everything repeated is an InstancedMesh (one draw call per building type / belt shape / item shape),
    so large factories stay cheap on phones. */
-const V3={on:false,ready:false,loading:false,q:'high',look:'nice',want:false,fps:60,slowT:0,warned:false};
-try{const s=JSON.parse(localStorage.getItem('frontierworks_view')||'{}');V3.want=!!s.on;if(s.q==='low')V3.q='low';if(s.look==='classic')V3.look='classic';}catch(e){}
-function v3Save(){try{localStorage.setItem('frontierworks_view',JSON.stringify({on:V3.on,q:V3.q,look:V3.look}));}catch(e){}}
+const V3={on:false,ready:false,loading:false,q:'high',look:'nice',tod:'day',want:false,fps:60,slowT:0,warned:false};
+try{const s=JSON.parse(localStorage.getItem('frontierworks_view')||'{}');V3.want=!!s.on;if(s.q==='low')V3.q='low';if(s.look==='classic')V3.look='classic';if(s.tod==='eve'||s.tod==='cycle')V3.tod=s.tod;}catch(e){}
+function v3Save(){try{localStorage.setItem('frontierworks_view',JSON.stringify({on:V3.on,q:V3.q,look:V3.look,tod:V3.tod}));}catch(e){}}
 const C3={x:MW/2,y:MH/2,dist:30,yaw:0,pitch:0.95,vx:0,vy:0,go:null};
 const C3L={dmin:4,dmax:170,pmin:0.3,pmax:1.52};
 const v3cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -104,6 +104,7 @@ function v3Init(){
   V3.aoP=v3Pool(new T3.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),{order:1});}
  v3Models();v3Lines();if(typeof v3TrainInit==='function')v3TrainInit();if(typeof v3RoverInit==='function')v3RoverInit();if(typeof v3FreightInit==='function')v3FreightInit();v3ItemsInit();v3SmokeInit();v3Overlays();
  v3Terrain();
+ if(typeof atmInit==='function')atmInit();   /* sky, clouds, wind, time of day (atmos3d.js, Session 66) */
  v3Input();addEventListener('resize',v3Resize);v3Resize();v3Quality();
  V3.ready=true;
 }
@@ -282,10 +283,10 @@ function v3Models(){
   [['box','#d9dde1',[-1.36,1.1,0],[0.06,1.05,0.16],{an:(e,ph)=>({rx:ph*12})}],['box','#d9dde1',[-1.36,1.1,0],[0.06,0.16,1.05],{an:(e,ph)=>({rx:ph*12})}]],{smoke:[[0.85,2.7,0.6,0]],h:2.2,wire:1.3});}
  {const c=B.reactor.col;def('reactor',[...base(4),['sph','#d9ddd2',[-0.4,0.3,0.45],[2.5,2.3,2.5]],['tower','#cfcfc6',[0.95,1.5,-0.95],[2.0,2.7,2.0]],['box',c,[-0.4,0.4,0.45],[2.7,0.3,2.7]]],
   [['tor','#7cff6a',[-0.4,0.6,0.45],[2.55,2.55,2.55],{rot:[Math.PI/2,0,0],glow:1}],['sph','#7cff6a',[-0.4,1.45,0.45],[0.3,0.3,0.3],{glow:1,an:(e,ph,act,t)=>({sy:1})}]],{smoke:[[0.95,2.95,-0.95,2]],h:2.9,wire:1.5});}
- def('pole1',[['box','#4a4f55',[0,0.05,0],[0.3,0.1,0.3]],['cyl','#8a6a42',[0,0.85,0],[0.12,1.7,0.12]],['box','#5c4a32',[0,1.55,0],[0.75,0.07,0.08]],['cyl','#dfe6ea',[-0.3,1.64,0],[0.07,0.12,0.07]],['cyl','#dfe6ea',[0.3,1.64,0],[0.07,0.12,0.07]]],[],{wire:1.64,h:1.7});
+ def('pole1',[['box','#4a4f55',[0,0.05,0],[0.3,0.1,0.3]],['cyl','#8a6a42',[0,0.85,0],[0.12,1.7,0.12]],['box','#5c4a32',[0,1.55,0],[0.75,0.07,0.08]],['cyl','#dfe6ea',[-0.3,1.64,0],[0.07,0.12,0.07]],['cyl','#dfe6ea',[0.3,1.64,0],[0.07,0.12,0.07]],['box','#3a3f45',[0,1.43,0.1],[0.05,0.05,0.2]],['cyl','#3a3f45',[0,1.4,0.2],[0.16,0.05,0.16]]],[['sph','#ffd78c',[0,1.35,0.2],[0.13,0.1,0.13],{cf:atmLampC}]],{wire:1.64,h:1.7});
  def('pswitch',[['box','#4a4f55',[0,0.05,0],[0.5,0.1,0.5]],['box','#3a4048',[0,0.5,0],[0.42,0.8,0.3]],['cyl','#8a6a42',[0,1.1,0],[0.1,1.0,0.1]],['box','#5c4a32',[0,1.55,0],[0.6,0.07,0.08]],['cyl','#dfe6ea',[-0.24,1.64,0],[0.07,0.12,0.07]],['cyl','#dfe6ea',[0.24,1.64,0],[0.07,0.12,0.07]]],
   [['box','#5be36a',[0,0.62,0.16],[0.18,0.24,0.04],{cf:e=>e.off?'#ff4a3a':'#5be36a'}]],{wire:1.64,h:1.7});
- def('pole2',[['box','#4a4f55',[0,0.06,0],[0.8,0.12,0.8]],['frust','#9aa3ab',[0,1.5,0],[0.5,2.9,0.5]],['box','#6f7880',[0,1.5,0],[0.08,2.9,0.6]],['box','#6f7880',[0,1.5,0],[0.6,2.9,0.08]],['box',B.pole2.col,[0,2.85,0],[1.3,0.09,0.09]],['box',B.pole2.col,[0,2.3,0],[0.9,0.08,0.08]],['cyl','#dfe6ea',[-0.55,2.95,0],[0.08,0.14,0.08]],['cyl','#dfe6ea',[0.55,2.95,0],[0.08,0.14,0.08]]],[],{wire:2.95,h:3});
+ def('pole2',[['box','#4a4f55',[0,0.06,0],[0.8,0.12,0.8]],['frust','#9aa3ab',[0,1.5,0],[0.5,2.9,0.5]],['box','#6f7880',[0,1.5,0],[0.08,2.9,0.6]],['box','#6f7880',[0,1.5,0],[0.6,2.9,0.08]],['box',B.pole2.col,[0,2.85,0],[1.3,0.09,0.09]],['box',B.pole2.col,[0,2.3,0],[0.9,0.08,0.08]],['cyl','#dfe6ea',[-0.55,2.95,0],[0.08,0.14,0.08]],['cyl','#dfe6ea',[0.55,2.95,0],[0.08,0.14,0.08]],['box','#3a3f45',[0,2.22,0.42],[0.06,0.06,0.3]],['cyl','#3a3f45',[0,2.18,0.56],[0.2,0.06,0.2]]],[['sph','#ffd78c',[0,2.12,0.56],[0.16,0.12,0.16],{cf:atmLampC}]],{wire:2.95,h:3});
  // core, storage, tank, incinerator
  {const c=B.core.col;def('core',[['box','#272c32',[0,0.15,0],[3.85,0.3,3.85]],['box',c,[0,0.52,0],[3.2,0.45,3.2]],['box',shade(c,-30),[0,0.78,0],[2.6,0.08,2.6]],['cyl6','#4a525b',[0,1.9,0],[1.9,2.3,1.9]],['cyl6','#ffcf7a',[0,1.9,0],[1.95,0.06,1.95]],['cyl6',c,[0,1.5,0],[2.0,0.18,2.0]],['cyl6',c,[0,2.6,0],[2.0,0.18,2.0]],['cyl','#545b63',[0,3.25,0],[0.25,0.9,0.25]]],
   [['oct','#ffc56a',[0,3.85,0],[0.6,0.8,0.6],{glow:1,an:(e,ph,act,t)=>({ry:t*0.8,dy:Math.sin(t*1.6)*0.08})}],['torThin','#ffb547',[0,2.2,0],[2.5,2.5,2.5],{rot:[Math.PI/2,0,0],glow:1,an:(e,ph,act,t)=>({ry:t*0.5,rx:Math.sin(t*0.7)*0.15})}]],{h:3.6});}
@@ -512,7 +513,7 @@ function v3Anim(dt,t){
     T.m2.makeTranslation(p.pos[0]-pv[0],p.pos[1]-pv[1]-(sy!==1&&p.o.cf?(1-sy)*0.5*(p.o.cfH||1):0),p.pos[2]-pv[2]);T.m.multiply(T.m2);
     if(sy!==1){T.m2.makeScale(1,sy,1);T.m.multiply(T.m2);}
     T.m.premultiply(m.base[i]);ms.setMatrixAt(i,T.m);
-    if(p.glow){if(p.o.cf)T.c.set(p.o.cf(e,e._a3,t));else T.c.copy(p.col).multiplyScalar(id==='core'?1:0.16+0.84*e._a3*(0.85+0.15*Math.sin(t*9+e.id)));ms.setColorAt(i,T.c);}}
+    if(p.glow){if(p.o.cf)T.c.set(p.o.cf(e,e._a3,t));else T.c.copy(p.col).multiplyScalar(id==='core'?1:0.16+0.84*e._a3*(0.85+0.15*Math.sin(t*9+e.id)));ms.setColorAt(i,T.c);if(ATM.lf>0.02)atmHalo(T.m,T.c,id==='core');}}
    ms.instanceMatrix.needsUpdate=true;if(ms.instanceColor)ms.instanceColor.needsUpdate=true;}}
  // status lights
  const led=V3.led.mesh;if(led){L.led.forEach((e,i)=>{const st=bStatus(e),w=e.w;led.setMatrixAt(i,T.m.compose(T.v.set(e.x+w-0.2,0.3,e.y+w-0.2),T.q.identity(),T.s.set(0.13,0.13,0.13)));T.c.set(st?st[0]:'#8a96a0');led.setColorAt(i,T.c);});led.instanceMatrix.needsUpdate=true;led.instanceColor.needsUpdate=true;}
@@ -695,6 +696,7 @@ function render3D(el){
  // sun & shadows follow the view; fog keeps the horizon soft
  const s=v3cl(C3.dist*0.8,12,70),sun=V3.sun;sun.position.set(C3.x-40,70,C3.y-28);sun.target.position.set(C3.x,0,C3.y);
  const sc=sun.shadow.camera;if(sc.right!==s){sc.left=-s;sc.right=s;sc.top=s;sc.bottom=-s;sc.near=10;sc.far=220;sc.updateProjectionMatrix();}
+ if(typeof atmFrame==='function')atmFrame(el);   /* sky colours, light, clouds, time of day */
  const cm=V3.camera,nr=Math.max(0.3,C3.dist*0.02),fr=Math.max(1400,C3.dist*3+700);if(cm.near!==nr||cm.far!==fr){cm.near=nr;cm.far=fr;cm.updateProjectionMatrix();}
  V3.sky.position.copy(V3.camera.position);V3.sky.scale.setScalar(fr/1500);
  if(V3.stars&&V3.stars.visible){const k=fr/1500,cp=V3.camera.position;V3.stars.position.copy(cp);V3.stars.scale.setScalar(k);V3.home.position.set(cp.x-200*k,cp.y+38*k,cp.z-780*k);V3.home.scale.setScalar(k);V3.home.rotation.y+=0.0006;}
@@ -712,6 +714,7 @@ Object.assign(ACT,{
  toggle3d:()=>setView3D(!V3.on),
  view:v=>setView3D(v==='3d'),
  look3:v=>{V3.look=v==='classic'?'classic':'nice';v3Look();v3Save();renderPanel(true);toast((V3.look==='nice'?'3D look: Enhanced':'3D look: Classic (faster)'));},
+ tod3:v=>{V3.tod=v==='eve'||v==='cycle'?v:'day';if(typeof ATM!=='undefined')ATM.t0=performance.now()/1000;v3Save();renderPanel(true);toast(V3.tod==='cycle'?'3D day & night: one day lasts 10 minutes, dusk comes in about a minute':V3.tod==='eve'?'3D time of day: evening':'3D time of day: day');},
  q3:v=>{V3.q=v==='low'?'low':'high';V3.warned=false;v3Quality();v3Save();renderPanel(true);},
  north3d:()=>{if(V3.on)v3Stop(),v3Go({yaw:Math.round(C3.yaw/(2*Math.PI))*2*Math.PI,pitch:0.95});},
 });
